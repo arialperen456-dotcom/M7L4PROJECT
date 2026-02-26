@@ -37,10 +37,17 @@ def test_add_new_user(setup_database, connection):
     assert user, "Kullanıcı veri tabanına eklenmiş olmalıdır."
 
 # İşte yazabileceğiniz bazı testler:
-"""
-Var olan bir kullanıcı adıyla kullanıcı eklemeye çalışmayı test etme.
-Başarılı kullanıcı doğrulamasını test etme.
-Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
-Yanlış şifreyle doğrulama yapmayı test etme.
-Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
-"""
+def test_add_duplicate_user(setup_database):
+    """Var olan kullanıcı adıyla ekleme yapmanın başarısız olduğunu test eder."""
+    add_user('tekrar', 'tekrar@mail.com', '123')
+    result = add_user('tekrar', 'baska@mail.com', '456')
+    assert result is False, "Aynı kullanıcı adı tekrar eklenememeli."
+
+def test_successful_auth(setup_database):
+    """Başarılı girişi test eder."""
+    add_user('ali', 'ali@mail.com', '12345')
+    assert authenticate_user('ali', '12345') is True
+
+def test_wrong_password_auth(setup_database):
+    """Yanlış şifre ile girişin başarısız olduğunu test eder."""
+    assert authenticate_user('ali', 'yanlis_sifre') is False
